@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_emerald">#0B6E5B</color>
+    <color name="brand_emerald_dark">#064236</color>
+    <color name="brand_gold">#D99B26</color>
+    <color name="surface_light">#F6F7F4</color>
+    <color name="surface_dark">#0C1412</color>
+</resources>
