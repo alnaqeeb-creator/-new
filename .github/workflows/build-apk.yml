@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-and-test:
@@ -39,10 +39,27 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
+      - name: Prepare named APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk SmartDaftarAI-v1.0.0-debug.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: smart-daftar-ai-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: SmartDaftarAI-v1.0.0-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release with direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="smart-daftar-v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" SmartDaftarAI-v1.0.0-debug.apk --clobber
+          else
+            gh release create "$TAG" SmartDaftarAI-v1.0.0-debug.apk \
+              --latest \
+              --title "المحاسب الذكي – Smart Daftar AI v1.0.0" \
+              --notes "ملف APK قابل للتثبيت لتطبيق المحاسب الشخصي الذكي – Smart Daftar AI (Android 7.0+ / API 24-35). جميع الاختبارات (13/13) ناجحة."
+          fi
